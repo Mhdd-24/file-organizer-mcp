@@ -1,33 +1,37 @@
 import fs from 'node:fs';
-import path from 'node:path';
-import { getWorkdir } from './workspaceService.js';
+import { journalFileForRoot } from './appDataPaths.js';
+import { findScopeRoot, getOperationRoot } from './pathPolicy.js';
 import { executeMove } from './safeFsService.js';
 
 export type JournalEntry = {
   id: string;
   at: string;
   op: 'move' | 'trash' | 'organize';
+  scopeRoot?: string;
   forward: { from: string; to: string }[];
 };
 
-function journalFile(): string {
-  const dir = path.join(getWorkdir(), '.file-organizer-journal');
-  fs.mkdirSync(dir, { recursive: true });
-  return path.join(dir, 'operations.jsonl');
+function journalFile(scopeRoot?: string): string {
+  const root = scopeRoot ?? getOperationRoot();
+  return journalFileForRoot(findScopeRoot(root));
 }
 
 export function appendJournal(entry: Omit<JournalEntry, 'id' | 'at'>): JournalEntry {
+  const scope = entry.forward[0]
+    ? findScopeRoot(entry.forward[0].from)
+    : findScopeRoot(getOperationRoot());
   const full: JournalEntry = {
     id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
     at: new Date().toISOString(),
+    scopeRoot: scope,
     ...entry,
   };
-  fs.appendFileSync(journalFile(), `${JSON.stringify(full)}\n`, 'utf8');
+  fs.appendFileSync(journalFile(scope), `${JSON.stringify(full)}\n`, 'utf8');
   return full;
 }
 
-export function readJournal(limit = 50): JournalEntry[] {
-  const file = journalFile();
+export function readJournal(limit = 50, scopeRoot?: string): JournalEntry[] {
+  const file = journalFile(scopeRoot);
   if (!fs.existsSync(file)) return [];
   const lines = fs.readFileSync(file, 'utf8').trim().split('\n').filter(Boolean);
   return lines

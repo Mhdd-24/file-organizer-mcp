@@ -4,7 +4,15 @@ import type { NamingProfile, RenameOp } from './types.js';
 import { FO } from '../../config/fileOrganizer.config.js';
 import { getActiveProfile } from './profileStore.js';
 import { suggestFileNameWithProfile, suggestFolderNameWithProfile } from './profileRegistry.js';
-import { folderNameAlreadyCorrect, professionalNameAlreadyCorrect } from './professionalNaming.js';
+import {
+  folderNameAlreadyCorrect,
+  formatFolderNumber,
+  listSiblingFolderNumbers,
+  professionalNameAlreadyCorrect,
+} from './professionalNaming.js';
+import { looksLikePersonNameFolder, stripNoiseFromDescription } from './parseNames.js';
+import { toTitleCasePhrase } from './titleCase.js';
+import { sanitizePathSegment } from './pathSafe.js';
 import { parseNumberedFolder } from './parseNames.js';
 import { ensureUniqueProfessionalPath } from './collision.js';
 import { extractDocumentContent } from '../extractService.js';
@@ -27,11 +35,83 @@ export type NormalizePlan = {
   skipped: string[];
 };
 
+const FOLDER_SEP = ' - ';
+
+/** Rename only immediate child folders of `root`; never recurse or touch files. */
+function buildTopLevelFolderPlan(root: string, profile: NamingProfile): Pick<NormalizePlan, 'renames' | 'skipped'> {
+  const renames: RenameOp[] = [];
+  const skipped: string[] = [];
+  let entries: fs.Dirent[];
+  try {
+    entries = fs.readdirSync(root, { withFileTypes: true });
+  } catch {
+    return { renames, skipped };
+  }
+
+  const candidates: { full: string; name: string; rawTitle: string }[] = [];
+  for (const ent of entries) {
+    if (!ent.isDirectory()) continue;
+    if (ent.name.startsWith('.file-organizer')) continue;
+    if (FO.SKIP_DIR_NAMES.has(ent.name)) continue;
+    const full = path.join(root, ent.name);
+    if (parseNumberedFolder(ent.name) || folderNameAlreadyCorrect(root, ent.name, profile)) {
+      skipped.push(full);
+      continue;
+    }
+    const rawTitle = parseNumberedFolder(ent.name)?.title ?? ent.name;
+    candidates.push({ full, name: ent.name, rawTitle });
+  }
+
+  let maxNum = 0;
+  for (const num of listSiblingFolderNumbers(root).keys()) {
+    maxNum = Math.max(maxNum, parseInt(num, 10));
+  }
+
+  candidates.sort((a, b) =>
+    a.rawTitle.replace(/[-_]+/g, ' ').localeCompare(b.rawTitle.replace(/[-_]+/g, ' '), undefined, {
+      sensitivity: 'base',
+    }),
+  );
+
+  for (const c of candidates) {
+    const normalizedRaw = stripNoiseFromDescription(c.rawTitle.replace(/[-_]+/g, ' '));
+    const title = toTitleCasePhrase(normalizedRaw, {
+      properNouns: profile.properNouns,
+      preserveAcronyms: profile.preserveAcronyms,
+    });
+    const safeTitle = sanitizePathSegment(title);
+    const kebabSource = /[-_]/.test(c.rawTitle);
+    const skipNumber =
+      !profile.folderNumbering || (!kebabSource && looksLikePersonNameFolder(safeTitle));
+
+    let suggested: string;
+    if (skipNumber) {
+      suggested = safeTitle;
+    } else {
+      maxNum += 1;
+      suggested = `${formatFolderNumber(maxNum)}${FOLDER_SEP}${safeTitle}`;
+    }
+
+    if (c.name.toLowerCase() !== suggested.toLowerCase()) {
+      const dest = ensureUniqueProfessionalPath(path.join(root, suggested));
+      renames.push({ from: c.full, to: dest, reason: 'folder-top-level' });
+    } else {
+      skipped.push(c.full);
+    }
+  }
+
+  return { renames, skipped };
+}
+
 export async function buildNormalizePlan(
   root: string,
-  options: { recursive?: boolean; profile?: NamingProfile } = {},
+  options: { recursive?: boolean; profile?: NamingProfile; topLevelOnly?: boolean } = {},
 ): Promise<NormalizePlan> {
   const profile = options.profile ?? getActiveProfile(root);
+  if (options.topLevelOnly) {
+    const { renames, skipped } = buildTopLevelFolderPlan(root, profile);
+    return { root, profile, renames, skipped };
+  }
   const renames: RenameOp[] = [];
   const skipped: string[] = [];
 

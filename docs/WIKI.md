@@ -30,8 +30,9 @@ Copy `.env.example` when running `node dist/index.js` locally (optional; Cursor 
 
 - **No delete tool** — use `fo_trash` only.
 - **Dry run** — `fo_organize`, `fo_move`, `fo_trash` preview unless `dryRun=false` **and** `confirm=true`.
-- **Path jail** — unless `FO_ALLOW_OUTSIDE_WORKDIR=true`, all resolved paths must stay under WORKDIR.
-- **Collisions** — destinations get ` (1)`, ` (2)`, … suffixes when needed.
+- **Paths (v1.2.1+)** — pass any **full absolute** folder or file path in a tool (`root`, `paths`, etc.); it is accepted dynamically and auto-added to workspaces. Relative paths still use the active workdir from `FILE_ORGANIZER_WORKDIR` / `fo_set_workspace`.
+- **Journal & trash** — stored under `%APPDATA%/file-organizer-mcp/journals/` and `.../trash/` (per scope), not inside your document folders.
+- **Collisions** — professional profile uses ` (02)`, ` (03)`, … suffixes when needed.
 
 ## Categories
 
@@ -86,6 +87,24 @@ Runs drive list, hierarchy organize, journal rollback, and workspace switch unde
 - **Global defaults:** `%APPDATA%/file-organizer-mcp/naming-profiles.json` (Windows)
 - **Cleanup:** `fo_validate_names` → `fo_normalize_names` (dry-run) → `confirm=true` to apply; optional reference updates for `.md`/`.html`/`.json`.
 - **Collisions:** `Name (02).ext`, `Name (03).ext` — SHA-256 duplicates still via `fo_find_duplicates`.
+
+## Doc portal — Markdown + HTML (v1.3+)
+
+Matches the **Insurance Details** layout:
+
+| Artifact | Purpose |
+|----------|---------|
+| `00-Converted-Index.md` | Index table with **clickable links** to HTML pages |
+| `html/` or `01 - HTML/` | Styled browser pages (`index.html`, mirrored paths) |
+| `html/_assets/` | `rts-markdown-common.css` + `rts-markdown-copy.js` (ADO-style preview) |
+| `*.md` | Canonical docs (`.txt` sources converted with preserved ` ```text ` blocks) |
+
+**Tools**
+
+- `fo_publish_docs` — convert `.txt`→`.md`, render every `.md` to HTML, refresh index. Options: `convertTxt`, `removeTxtAfterConvert`, `recursive`, `addBrowserLinks`, `allWorkspaces`, `dryRun`, `confirm`.
+- `fo_write_folder_index` — write **`00 - Document Index.md`** (tree listing, not `.txt`) and refresh HTML.
+
+Open `file://…/html/index.html` (or `01 - HTML/index.html`) in a browser; links in Markdown and the index open the matching HTML page.
 
 Run tests: `npm test`
 

@@ -13,6 +13,7 @@ import { registerExtractTools } from './extractTool.js';
 import { registerHierarchyTools } from './hierarchyTool.js';
 import { registerJournalTools } from './journalTool.js';
 import { registerNamingStandardsTools } from './namingStandardsTool.js';
+import { registerDocPortalTools } from './docPortalTool.js';
 
 export function registerTools(server: McpServer): void {
   registerStatusTool(server);
@@ -29,4 +30,5 @@ export function registerTools(server: McpServer): void {
   registerTrashTool(server);
   registerJournalTools(server);
   registerNamingStandardsTools(server);
+  registerDocPortalTools(server);
 }

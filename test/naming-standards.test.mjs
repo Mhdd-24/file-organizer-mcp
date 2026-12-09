@@ -75,3 +75,18 @@ test('idempotent suggest leaves numbered folder', () => {
   assert.equal(name, '03 - Laboratory Reports');
   fs.rmSync(dir, { recursive: true });
 });
+
+test('topLevelOnly normalize renames direct child folders only', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fo-toplvl-'));
+  fs.mkdirSync(path.join(dir, 'doc-format'));
+  fs.mkdirSync(path.join(dir, 'doc-format', 'nested-kebab'));
+  fs.mkdirSync(path.join(dir, '01 - Already'));
+  const { buildNormalizePlan } = await imp('services/naming/normalizePlan.js');
+  const profile = defaultProfile('professional');
+  const plan = await buildNormalizePlan(dir, { topLevelOnly: true, profile });
+  assert.equal(plan.renames.length, 1);
+  assert.match(plan.renames[0].to, /02 - Doc Format$/i);
+  assert.ok(plan.renames[0].from.endsWith('doc-format'));
+  assert.equal(plan.skipped.some((p) => p.endsWith('01 - Already')), true);
+  fs.rmSync(dir, { recursive: true });
+});

@@ -1,12 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { assertAllowed } from '../utils/paths.js';
+import { findScopeRoot } from './pathPolicy.js';
 import { getTrashDir } from './workspaceService.js';
 import { ensureUniquePath, executeMove, mkdirSafe } from './safeFsService.js';
 
 export function trashPathFor(source: string): string {
   assertAllowed(source);
-  const trashDir = getTrashDir();
+  const trashDir = getTrashDir(findScopeRoot(source));
   mkdirSafe(trashDir);
   assertAllowed(trashDir);
   const base = path.basename(source);

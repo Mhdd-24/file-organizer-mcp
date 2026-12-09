@@ -93,6 +93,8 @@ Local dev:
 | `fo_move` | Move with collision-safe names + journal |
 | `fo_trash` | Move to trash folder + journal |
 | `fo_journal_list` / `fo_rollback` | Undo recent operations |
+| `fo_publish_docs` | `.txt`→`.md`, styled HTML portal, `00-Converted-Index.md` with browser links |
+| `fo_write_folder_index` | Folder tree as `00 - Document Index.md` (+ HTML refresh) |
 
 ---
 

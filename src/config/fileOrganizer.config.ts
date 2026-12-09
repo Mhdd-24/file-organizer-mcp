@@ -1,7 +1,7 @@
 export const FO = {
   SERVER: {
     NAME: '@mhdd_24/file-organizer-mcp',
-    VERSION: '1.2.0',
+    VERSION: '1.3.0',
     STARTUP_MESSAGE: 'File Organizer MCP Server Started',
     FATAL_PREFIX: 'Fatal error:',
   },
@@ -20,7 +20,8 @@ export const FO = {
     ALLOW_OUTSIDE_KEYS: ['FO_ALLOW_OUTSIDE_WORKDIR', 'fileOrganizerAllowOutside'] as const,
   },
   MESSAGES: {
-    PATH_OUTSIDE_WORKDIR: 'Path is outside FILE_ORGANIZER_WORKDIR. Set FO_ALLOW_OUTSIDE_WORKDIR=true to override.',
+    PATH_OUTSIDE_WORKDIR:
+      'Path is outside the allowed scope. Use a full absolute path in the tool, or set FO_ALLOW_OUTSIDE_WORKDIR=true.',
     CONFIRM_REQUIRED: 'Set confirm=true to perform this operation (not a dry run).',
     TRASH_NAME: 'Use fo_trash instead of permanent delete.',
   },
@@ -33,7 +34,22 @@ export const FO = {
     '.file-organizer-journal',
     '__pycache__',
     '.Trash',
+    'Github',
+    '$RECYCLE.BIN',
+    'System Volume Information',
+    'html',
+    'Html',
+    '01 - HTML',
   ]),
+  DOC_PORTAL: {
+    CONVERTED_INDEX: '00-Converted-Index.md',
+    DOCUMENT_INDEX: '00 - Document Index.md',
+    HTML_DIR_PLAIN: 'Html',
+    HTML_DIR_NUMBERED: '01 - HTML',
+    ASSETS_SUBDIR: '_assets',
+    CSS_FILE: 'rts-markdown-common.css',
+    JS_FILE: 'rts-markdown-copy.js',
+  },
   CATEGORIES: {
     images: ['.jpg', '.jpeg', '.png', '.gif', '.webp', '.bmp', '.svg', '.heic', '.tif', '.tiff'],
     documents: ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.txt', '.md', '.rtf', '.odt'],
@@ -214,7 +230,8 @@ export const FO = {
     },
     NORMALIZE_NAMES: {
       NAME: 'fo_normalize_names',
-      DESCRIPTION: 'Scan workspace and propose idempotent cleanup/rename plan.',
+      DESCRIPTION:
+        'Scan workspace and propose idempotent cleanup/rename plan. Use topLevelOnly to renumber/rename only direct child folders.',
     },
     VALIDATE_NAMES: {
       NAME: 'fo_validate_names',
@@ -223,6 +240,21 @@ export const FO = {
     RENUMBER_FOLDERS: {
       NAME: 'fo_renumber_folders',
       DESCRIPTION: 'Rebuild sequential NN - folder prefixes in a directory.',
+    },
+    PUBLISH_DOCS: {
+      NAME: 'fo_publish_docs',
+      DESCRIPTION:
+        'Insurance-style doc portal: .txt→.md, mirror .md to styled HTML under 01 - HTML/ (legacy html/ still honored), update 00-Converted-Index.md with clickable HTML links.',
+    },
+    WRITE_FOLDER_INDEX: {
+      NAME: 'fo_write_folder_index',
+      DESCRIPTION:
+        'Write a folder tree as 00 - Document Index.md (not .txt) and optionally refresh the HTML portal.',
+    },
+    ORGANIZE_WORKSPACE: {
+      NAME: 'fo_organize_workspace',
+      DESCRIPTION:
+        'End-to-end directory setup: register workspace, organize files/folders (professional strategy), generate 00 - Document Index.md, convert .txt->.md, publish Html/ previews with shared styles, and add clickable browser links to every .md file.',
     },
   },
 } as const;

@@ -10,6 +10,7 @@ import {
   setActiveWorkspace,
   workspacesConfigPath,
 } from '../services/workspaceService.js';
+import { resolvePath } from '../utils/paths.js';
 import { toolError, toolText } from '../utils/toolResponse.js';
 
 export function registerWorkspaceTools(server: McpServer): void {
@@ -46,7 +47,7 @@ export function registerWorkspaceTools(server: McpServer): void {
         if (!name && !workspacePath) {
           throw new Error('Provide name or workspacePath');
         }
-        const norm = workspacePath ? path.normalize(workspacePath) : undefined;
+        const norm = workspacePath ? resolvePath(workspacePath) : undefined;
         setActiveWorkspace({ name, path: norm });
         return toolText(`Active workspace: ${getWorkdir()}`);
       } catch (error) {

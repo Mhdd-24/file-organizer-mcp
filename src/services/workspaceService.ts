@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { env } from '../env.js';
+import { trashDirForRoot } from './appDataPaths.js';
+import { findScopeRoot, getOperationRoot, syncActiveWorkdir } from './pathPolicy.js';
 
 export type WorkspaceEntry = {
   name: string;
@@ -47,13 +49,17 @@ function saveState(state: WorkspaceState): void {
 }
 
 let cache = loadState();
+syncActiveWorkdir(cache.active);
 
 export function getWorkdir(): string {
-  return path.normalize(cache.active);
+  const dir = path.normalize(cache.active);
+  syncActiveWorkdir(dir);
+  return dir;
 }
 
-export function getTrashDir(): string {
-  return path.join(getWorkdir(), '.file-organizer-trash');
+export function getTrashDir(scopeRoot?: string): string {
+  const root = scopeRoot ?? getOperationRoot();
+  return trashDirForRoot(findScopeRoot(root));
 }
 
 export function refreshWorkspaceFromDisk(): void {
@@ -69,11 +75,51 @@ export function listWorkspaces(): (WorkspaceEntry & { active: boolean })[] {
   }));
 }
 
+function slugWorkspaceName(absPath: string): string {
+  return path
+    .basename(absPath)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 48) || 'workspace';
+}
+
+/** Auto-add workspace entry when user targets a folder path. */
+export function ensureWorkspaceForPath(absPath: string, makeActive = false): WorkspaceState {
+  const norm = path.normalize(absPath);
+  const existing = cache.workspaces.find((w) => path.normalize(w.path) === norm);
+  if (existing) {
+    if (makeActive) {
+      cache.active = norm;
+      syncActiveWorkdir(norm);
+    }
+    saveState(cache);
+    return cache;
+  }
+  let name = slugWorkspaceName(norm);
+  let n = 2;
+  while (cache.workspaces.some((w) => w.name === name)) {
+    name = `${slugWorkspaceName(norm)}-${n}`;
+    n += 1;
+  }
+  cache.workspaces.push({ name, path: norm });
+  if (makeActive) {
+    cache.active = norm;
+    syncActiveWorkdir(norm);
+  }
+  saveState(cache);
+  return cache;
+}
+
 export function setActiveWorkspace(by: { name?: string; path?: string }): WorkspaceState {
   let next: string | undefined;
   if (by.path) {
     next = path.normalize(by.path);
-  } else if (by.name) {
+    if (!fs.existsSync(next)) throw new Error(`Workspace path does not exist: ${next}`);
+    ensureWorkspaceForPath(next, true);
+    return cache;
+  }
+  if (by.name) {
     const found = cache.workspaces.find((w) => w.name === by.name);
     if (!found) throw new Error(`Unknown workspace: ${by.name}`);
     next = path.normalize(found.path);
@@ -81,6 +127,7 @@ export function setActiveWorkspace(by: { name?: string; path?: string }): Worksp
   if (!next) throw new Error('Provide workspace name or path');
   if (!fs.existsSync(next)) throw new Error(`Workspace path does not exist: ${next}`);
   cache.active = next;
+  syncActiveWorkdir(next);
   saveState(cache);
   return cache;
 }
@@ -94,7 +141,10 @@ export function addWorkspace(name: string, workspacePath: string, makeActive = f
   } else {
     cache.workspaces.push({ name, path: norm });
   }
-  if (makeActive) cache.active = norm;
+  if (makeActive) {
+    cache.active = norm;
+    syncActiveWorkdir(norm);
+  }
   saveState(cache);
   return cache;
 }

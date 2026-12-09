@@ -149,15 +149,22 @@ export function registerNamingStandardsTools(server: McpServer): void {
     {
       root: z.string().optional(),
       recursive: z.boolean().optional(),
+      topLevelOnly: z
+        .boolean()
+        .optional()
+        .describe('Only rename immediate child folders; do not recurse or rename files'),
       dryRun: z.boolean().optional(),
       confirm: z.boolean().optional(),
       updateReferences: z.boolean().optional(),
     },
-    async ({ root, recursive, dryRun, confirm, updateReferences }) => {
+    async ({ root, recursive, topLevelOnly, dryRun, confirm, updateReferences }) => {
       try {
         const abs = root ? resolvePath(root) : resolvePath('.');
         const { canExecute } = requireExecute(dryRun ?? env.FO_DRY_RUN_DEFAULT, confirm);
-        const plan = await buildNormalizePlan(abs, { recursive: recursive ?? true });
+        const plan = await buildNormalizePlan(abs, {
+          recursive: topLevelOnly ? false : (recursive ?? true),
+          topLevelOnly: topLevelOnly ?? false,
+        });
         let refText = '';
         if (plan.renames.length) {
           const { updates, unsupported } = findReferenceUpdates(abs, plan.renames);

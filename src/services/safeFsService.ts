@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { assertAllowed } from '../utils/paths.js';
+import { assertPathAllowed } from './pathPolicy.js';
 import { ensureUniqueLegacyPath, ensureUniqueProfessionalPath, pathExists } from './naming/collision.js';
 import { getActiveProfile } from './naming/profileStore.js';
 import { isProfessionalProfile } from './naming/profileRegistry.js';
@@ -16,7 +16,7 @@ export function ensureUniquePath(dest: string): string {
 }
 
 export function mkdirSafe(dirPath: string): { created: boolean; path: string } {
-  assertAllowed(dirPath);
+  assertPathAllowed(dirPath);
   if (pathExists(dirPath)) {
     const st = fs.statSync(dirPath);
     if (!st.isDirectory()) throw new Error(`Not a directory: ${dirPath}`);
@@ -29,17 +29,24 @@ export function mkdirSafe(dirPath: string): { created: boolean; path: string } {
 export type MoveOp = { from: string; to: string };
 
 export function planMove(from: string, toDir: string, newBaseName?: string): MoveOp {
-  assertAllowed(from);
-  assertAllowed(toDir);
+  assertPathAllowed(from);
+  assertPathAllowed(toDir);
   const base = newBaseName ?? path.basename(from);
   const dest = ensureUniquePath(path.join(toDir, base));
-  assertAllowed(dest);
+  assertPathAllowed(dest);
   return { from, to: dest };
 }
 
 export function executeMove(op: MoveOp): void {
-  assertAllowed(op.from);
-  assertAllowed(op.to);
+  assertPathAllowed(op.from);
+  assertPathAllowed(op.to);
   fs.mkdirSync(path.dirname(op.to), { recursive: true });
-  fs.renameSync(op.from, op.to);
+  try {
+    fs.renameSync(op.from, op.to);
+  } catch (err) {
+    const code = err && typeof err === 'object' && 'code' in err ? String((err as NodeJS.ErrnoException).code) : '';
+    if (code !== 'EXDEV') throw err;
+    fs.copyFileSync(op.from, op.to);
+    fs.unlinkSync(op.from);
+  }
 }
