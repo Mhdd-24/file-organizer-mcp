@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "file-organizer": {
+      "command": "npx",
+      "args": ["-y", "@mhdd_24/file-organizer-mcp"],
+      "env": {
+        "FILE_ORGANIZER_WORKDIR": "D:/Mohammed-Rafi/Notes",
+        "FO_DRY_RUN_DEFAULT": "true",
+        "FO_ALLOW_OUTSIDE_WORKDIR": "false"
+      }
+    }
+  }
+}

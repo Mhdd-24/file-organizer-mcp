@@ -1,0 +1,61 @@
+{
+  "name": "@mhdd_24/file-organizer-mcp",
+  "version": "1.1.0",
+  "description": "Cross-platform MCP server: drives, workspaces, PDF/OCR extraction, hierarchy rules, duplicates, organize/move/trash with journal rollback",
+  "type": "module",
+  "main": "./dist/index.js",
+  "bin": {
+    "file-organizer-mcp": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs",
+    "examples"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "dev": "tsx src/index.ts",
+    "build": "tsc",
+    "prepack": "npm run build",
+    "start": "node dist/index.js",
+    "test:smoke": "node scripts/smoke-test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "file-organizer",
+    "duplicates",
+    "cursor",
+    "windows",
+    "macos",
+    "linux"
+  ],
+  "author": "Mhdd-24",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Mhdd-24/file-organizer-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Mhdd-24/file-organizer-mcp/issues"
+  },
+  "homepage": "https://github.com/Mhdd-24/file-organizer-mcp#readme",
+  "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "dotenv": "^17.4.2",
+    "pdf-parse": "^1.1.1",
+    "tesseract.js": "^6.0.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.0",
+    "tsx": "^4.22.4",
+    "typescript": "^6.0.3"
+  }
+}
