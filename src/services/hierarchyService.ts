@@ -15,6 +15,7 @@ export type HierarchyRule = {
 export type HierarchyConfig = {
   rules: HierarchyRule[];
   defaultFolder: string;
+  namingProfileId?: string;
 };
 
 const DEFAULT_CONFIG: HierarchyConfig = {
@@ -35,6 +36,7 @@ export function loadHierarchy(root?: string): HierarchyConfig {
     return {
       rules: raw.rules ?? [],
       defaultFolder: raw.defaultFolder ?? 'Other',
+      namingProfileId: raw.namingProfileId,
     };
   } catch {
     return { ...DEFAULT_CONFIG };

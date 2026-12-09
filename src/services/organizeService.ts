@@ -1,11 +1,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { FO } from '../config/fileOrganizer.config.js';
 import { categorizeByExtension } from './categorizeService.js';
 import { loadHierarchy, resolveHierarchyFolder, type HierarchyConfig } from './hierarchyService.js';
+import { formatFolderNumber } from './naming/professionalNaming.js';
 import { executeMove, planMove, type MoveOp } from './safeFsService.js';
 import { walkFiles, type WalkEntry } from './walkService.js';
 
-export type OrganizeStrategy = 'category' | 'extension' | 'hierarchy';
+export type OrganizeStrategy = 'category' | 'extension' | 'hierarchy' | 'professional';
 
 export type OrganizePlan = {
   root: string;
@@ -20,6 +22,14 @@ function targetSubfolder(
 ): string {
   if (strategy === 'hierarchy' && hierarchyConfig) {
     return resolveHierarchyFolder(file, hierarchyConfig);
+  }
+  if (strategy === 'professional') {
+    const cat = categorizeByExtension(file.ext);
+    const order = (FO.PROFESSIONAL_CATEGORY_ORDER as readonly string[]).indexOf(cat);
+    const label = FO.PROFESSIONAL_CATEGORY_LABELS[cat] ?? 'Other';
+    const seq = order >= 0 ? order + 1 : 99;
+    const num = formatFolderNumber(seq, FO.PROFESSIONAL_CATEGORY_ORDER.length);
+    return `${num} - ${label}`;
   }
   if (strategy === 'category') {
     return categorizeByExtension(file.ext);

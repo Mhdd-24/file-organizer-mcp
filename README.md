@@ -4,7 +4,7 @@
 
 **GitHub description (one line):** MCP tools for drive detection, workspace switching, PDF/doc extraction, OCR naming, custom folder hierarchies, duplicate finding, safe moves, trash, and journal rollback — dry-run by default.
 
-Use it from **Cursor** or any MCP client to scan folders, categorize files, find duplicates (SHA-256), suggest consistent names, organize by category/extension/custom rules, and **safely** move or trash files.
+Use it from **Cursor** or any MCP client to scan, **validate/normalize professional names** (`01 - Hospital`, `YYYY-MM-DD - Organization - Description.pdf`), categorize, find duplicates (SHA-256), organize, and **safely** move or trash files.
 
 Same layout as [@mhdd_24/sublime-mcp](https://github.com/Mhdd-24/Sublime-MCP) and [@mhdd_24/flyway-mcp](https://github.com/Mhdd-24/flyway-mcp).
 
@@ -81,10 +81,13 @@ Local dev:
 | `fo_list_workspaces` / `fo_set_workspace` / `fo_add_workspace` | Dynamic WORKDIR switching |
 | `fo_scan` | Recursive inventory + categories |
 | `fo_find_duplicates` | SHA-256 duplicate groups |
-| `fo_suggest_names` | Kebab-case; `fromContent=true` uses PDF/OCR |
+| `fo_naming_get` / `fo_naming_set` / `fo_naming_preview` | Professional naming profiles |
+| `fo_validate_names` / `fo_normalize_names` | Audit and cleanup plans |
+| `fo_rename_files` / `fo_rename_folders` / `fo_renumber_folders` | Batch renames |
+| `fo_suggest_names` | Active profile; `fromContent` extracts document dates |
 | `fo_extract_content` | PDF, docx, text extraction |
 | `fo_ocr_image` | Image OCR (tesseract.js) |
-| `fo_organize` | `category`, `extension`, or `hierarchy` |
+| `fo_organize` | `category`, `extension`, `hierarchy`, or `professional` |
 | `fo_hierarchy_get` / `fo_hierarchy_save` | Custom `.file-organizer-rules.json` |
 | `fo_mkdir` | Create folders safely |
 | `fo_move` | Move with collision-safe names + journal |

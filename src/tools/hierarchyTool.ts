@@ -43,8 +43,12 @@ export function registerHierarchyTools(server: McpServer): void {
       root: z.string().optional().describe(saveCfg.ROOT),
       rules: z.array(ruleSchema).describe(saveCfg.RULES),
       defaultFolder: z.string().optional().describe(saveCfg.DEFAULT_FOLDER),
+      namingProfileId: z
+        .enum(['professional', 'kebab-case', 'snake_case', 'title-case', 'original', 'custom'])
+        .optional()
+        .describe('Naming profile id stored with rules'),
     },
-    async ({ root, rules, defaultFolder }) => {
+    async ({ root, rules, defaultFolder, namingProfileId }) => {
       try {
         const abs = root ? resolvePath(root) : resolvePath('.');
         if (!fs.existsSync(abs)) return toolText(`Not found: ${abs}`, true);
@@ -52,6 +56,7 @@ export function registerHierarchyTools(server: McpServer): void {
           {
             rules: rules as HierarchyRule[],
             defaultFolder: defaultFolder ?? loadHierarchy(abs).defaultFolder,
+            namingProfileId,
           },
           abs,
         );

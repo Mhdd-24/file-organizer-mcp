@@ -1,7 +1,7 @@
 export const FO = {
   SERVER: {
     NAME: '@mhdd_24/file-organizer-mcp',
-    VERSION: '1.1.0',
+    VERSION: '1.2.0',
     STARTUP_MESSAGE: 'File Organizer MCP Server Started',
     FATAL_PREFIX: 'Fatal error:',
   },
@@ -59,6 +59,26 @@ export const FO = {
       '.scss',
     ],
   },
+  PROFESSIONAL_CATEGORY_ORDER: [
+    'documents',
+    'images',
+    'data',
+    'archives',
+    'audio',
+    'video',
+    'code',
+    'other',
+  ] as const,
+  PROFESSIONAL_CATEGORY_LABELS: {
+    documents: 'Documents',
+    images: 'Images',
+    data: 'Data Files',
+    archives: 'Archives',
+    audio: 'Audio',
+    video: 'Video',
+    code: 'Code and Markup',
+    other: 'Other',
+  } as Record<string, string>,
   TOOLS: {
     STATUS: {
       NAME: 'fo_status',
@@ -81,16 +101,18 @@ export const FO = {
     SUGGEST_NAMES: {
       NAME: 'fo_suggest_names',
       DESCRIPTION:
-        'Suggest consistent kebab-case names (optional YYYY-MM-DD prefix from file mtime).',
+        'Suggest filenames using the active naming profile (default: Professional human-readable).',
       PATHS: 'One path or list of file paths.',
-      DATE_PREFIX: 'If true, prefix suggested name with file modification date.',
+      DATE_PREFIX: 'Legacy: only honored for non-professional profiles (mtime date).',
+      FROM_CONTENT: 'Extract date/metadata from document content where possible.',
+      PROFILE: 'Override profile id for this call.',
     },
     ORGANIZE: {
       NAME: 'fo_organize',
       DESCRIPTION:
         'Plan or execute smart organization by category or extension into subfolders. dryRun defaults from env (usually true).',
       ROOT: 'Folder to organize (only files directly inside root unless recursive).',
-      STRATEGY: 'category | extension | hierarchy (uses .file-organizer-rules.json in root)',
+      STRATEGY: 'category | extension | hierarchy | professional (numbered Title Case folders)',
       RECURSIVE: 'If true, include all nested files (default false).',
       DRY_RUN: 'Preview only (default true).',
       CONFIRM: 'Must be true with dryRun=false to move files.',
@@ -172,6 +194,35 @@ export const FO = {
       DESCRIPTION: 'Undo journal entries by reversing moves (safe trash/organize recovery).',
       ENTRY_ID: 'Specific journal entry id from fo_journal_list.',
       COUNT: 'Undo the last N entries when entryId omitted (default 1).',
+    },
+    NAMING_GET: { NAME: 'fo_naming_get', DESCRIPTION: 'Get global/workspace naming profile configuration.' },
+    NAMING_SET: {
+      NAME: 'fo_naming_set',
+      DESCRIPTION: 'Set global default or workspace naming profile overrides.',
+    },
+    NAMING_PREVIEW: {
+      NAME: 'fo_naming_preview',
+      DESCRIPTION: 'Preview file/folder names for paths without applying changes.',
+    },
+    RENAME_FILES: {
+      NAME: 'fo_rename_files',
+      DESCRIPTION: 'Rename files to match active profile (batch/recursive). Dry-run default.',
+    },
+    RENAME_FOLDERS: {
+      NAME: 'fo_rename_folders',
+      DESCRIPTION: 'Rename folders (optional renumber). Dry-run default.',
+    },
+    NORMALIZE_NAMES: {
+      NAME: 'fo_normalize_names',
+      DESCRIPTION: 'Scan workspace and propose idempotent cleanup/rename plan.',
+    },
+    VALIDATE_NAMES: {
+      NAME: 'fo_validate_names',
+      DESCRIPTION: 'Validate files/folders against active naming standards.',
+    },
+    RENUMBER_FOLDERS: {
+      NAME: 'fo_renumber_folders',
+      DESCRIPTION: 'Rebuild sequential NN - folder prefixes in a directory.',
     },
   },
 } as const;

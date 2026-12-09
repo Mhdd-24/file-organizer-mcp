@@ -1,28 +1,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { assertAllowed } from '../utils/paths.js';
+import { ensureUniqueLegacyPath, ensureUniqueProfessionalPath, pathExists } from './naming/collision.js';
+import { getActiveProfile } from './naming/profileStore.js';
+import { isProfessionalProfile } from './naming/profileRegistry.js';
 
-export function pathExists(p: string): boolean {
-  try {
-    fs.accessSync(p);
-    return true;
-  } catch {
-    return false;
-  }
-}
+export { pathExists };
 
 export function ensureUniquePath(dest: string): string {
-  if (!pathExists(dest)) return dest;
-  const dir = path.dirname(dest);
-  const ext = path.extname(dest);
-  const base = path.basename(dest, ext);
-  let n = 1;
-  let candidate = dest;
-  while (pathExists(candidate)) {
-    candidate = path.join(dir, `${base} (${n})${ext}`);
-    n += 1;
+  const profile = getActiveProfile(path.dirname(dest));
+  if (isProfessionalProfile(profile)) {
+    return ensureUniqueProfessionalPath(dest);
   }
-  return candidate;
+  return ensureUniqueLegacyPath(dest);
 }
 
 export function mkdirSafe(dirPath: string): { created: boolean; path: string } {

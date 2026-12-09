@@ -1,6 +1,6 @@
 {
   "name": "@mhdd_24/file-organizer-mcp",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Cross-platform MCP server: drives, workspaces, PDF/OCR extraction, hierarchy rules, duplicates, organize/move/trash with journal rollback",
   "type": "module",
   "main": "./dist/index.js",
@@ -21,7 +21,9 @@
     "build": "tsc",
     "prepack": "npm run build",
     "start": "node dist/index.js",
-    "test:smoke": "node scripts/smoke-test.mjs"
+    "test:smoke": "node scripts/smoke-test.mjs",
+    "test": "npm run build && node --test test/naming-standards.test.mjs",
+    "test:naming": "node --test test/naming-standards.test.mjs"
   },
   "keywords": [
     "mcp",

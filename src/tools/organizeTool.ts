@@ -21,7 +21,7 @@ export function registerOrganizeTool(server: McpServer): void {
     cfg.DESCRIPTION,
     {
       root: z.string().describe(cfg.ROOT),
-      strategy: z.enum(['category', 'extension', 'hierarchy']).describe(cfg.STRATEGY),
+      strategy: z.enum(['category', 'extension', 'hierarchy', 'professional']).describe(cfg.STRATEGY),
       recursive: z.boolean().optional().describe(cfg.RECURSIVE),
       dryRun: z.boolean().optional().describe(cfg.DRY_RUN),
       confirm: z.boolean().optional().describe(cfg.CONFIRM),

@@ -70,9 +70,24 @@ Runs drive list, hierarchy organize, journal rollback, and workspace switch unde
 
 `fo_find_duplicates` hashes full file content (SHA-256, streamed). Group files with identical hashes.
 
-## Naming
+## Naming (v1.2+)
 
-`fo_suggest_names` produces lowercase kebab-case basenames; optional `datePrefix` uses file mtime as `YYYY-MM-DD - name.ext`.
+**Default profile: Professional**
+
+| Kind | Format | Example |
+|------|--------|---------|
+| Folder | `NN - Folder Name` | `02 - Star Health Insurance` |
+| File (dated) | `YYYY-MM-DD - Organization - Description.ext` | `2026-11-25 - Masthan Hospital - Doctor Prescription and Referral.pdf` |
+| Index | `00 - Document Index.md` | overview / register files |
+
+- Document dates come from **content extraction** (`fo_extract_content`, `fromContent`) — not file mtime unless you switch profiles or set `useMtimeForDate`.
+- **Profiles:** `fo_naming_get` / `fo_naming_set` — professional (default), kebab-case, snake_case, title-case, original, custom.
+- **Workspace override:** `<WORKDIR>/.file-organizer-naming.json`
+- **Global defaults:** `%APPDATA%/file-organizer-mcp/naming-profiles.json` (Windows)
+- **Cleanup:** `fo_validate_names` → `fo_normalize_names` (dry-run) → `confirm=true` to apply; optional reference updates for `.md`/`.html`/`.json`.
+- **Collisions:** `Name (02).ext`, `Name (03).ext` — SHA-256 duplicates still via `fo_find_duplicates`.
+
+Run tests: `npm test`
 
 ## Troubleshooting
 

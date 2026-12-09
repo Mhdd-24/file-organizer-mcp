@@ -1,0 +1,17 @@
+{
+  "workspaceNaming": {
+    "profileId": "professional",
+    "profile": {
+      "properNouns": ["Star Health", "Masthan Hospital", "Mohammed Rafi"],
+      "useMtimeForDate": false
+    }
+  },
+  "sampleHierarchy": {
+    "namingProfileId": "professional",
+    "defaultFolder": "Other",
+    "rules": [
+      { "match": { "ext": ".pdf" }, "folder": "01 - Documents" },
+      { "match": { "category": "images" }, "folder": "02 - Images" }
+    ]
+  }
+}

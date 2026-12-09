@@ -1,6 +1,7 @@
 import path from 'node:path';
 import { extractDocumentContent, ocrImage } from './extractService.js';
 import { suggestName, type NameSuggestion } from './namingService.js';
+import { getActiveProfile } from './naming/profileStore.js';
 
 function firstMeaningfulLine(text: string): string | undefined {
   const lines = text
@@ -35,8 +36,9 @@ export async function suggestNameFromContent(
 
   const line = text ? firstMeaningfulLine(text) : undefined;
   if (line) {
+    const profile = getActiveProfile(path.dirname(filePath));
     const fakePath = path.join(path.dirname(filePath), `${line}${ext}`);
-    const slug = suggestName(fakePath, datePrefix);
+    const slug = suggestName(fakePath, datePrefix && profile.useMtimeForDate, line, profile);
     return {
       path: filePath,
       current: path.basename(filePath),
@@ -46,6 +48,7 @@ export async function suggestNameFromContent(
     };
   }
 
-  const fallback = suggestName(filePath, datePrefix);
+  const profile = getActiveProfile(path.dirname(filePath));
+  const fallback = suggestName(filePath, datePrefix && profile.useMtimeForDate, undefined, profile);
   return { ...fallback, source: 'filename' };
 }

@@ -12,6 +12,7 @@ import { registerWorkspaceTools } from './workspaceTool.js';
 import { registerExtractTools } from './extractTool.js';
 import { registerHierarchyTools } from './hierarchyTool.js';
 import { registerJournalTools } from './journalTool.js';
+import { registerNamingStandardsTools } from './namingStandardsTool.js';
 
 export function registerTools(server: McpServer): void {
   registerStatusTool(server);
@@ -27,4 +28,5 @@ export function registerTools(server: McpServer): void {
   registerMoveTool(server);
   registerTrashTool(server);
   registerJournalTools(server);
+  registerNamingStandardsTools(server);
 }
